@@ -7,23 +7,29 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "tsx --test --test-concurrency=1 tests/moderate.test.ts tests/game.test.ts",
+    "test": "tsx --test --test-concurrency=1 tests/moderate.test.ts tests/game.test.ts tests/map-foods.test.ts",
     "demo": "tsx scripts/demo-activity.ts",
     "reveal": "tsx scripts/reveal.ts"
   },
   "dependencies": {
+    "d3-geo": "^3.1.2",
     "geoip-lite": "^1.4.10",
     "next": "15.5.29",
     "react": "19.1.0",
-    "react-dom": "19.1.0"
+    "react-dom": "19.1.0",
+    "topojson-client": "^3.1.0",
+    "world-atlas": "^2.0.2"
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3",
     "@tailwindcss/postcss": "^4",
+    "@types/d3-geo": "^3.1.1",
     "@types/geoip-lite": "^1.4.4",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "@types/topojson-client": "^3.1.5",
+    "@types/topojson-specification": "^1.0.5",
     "eslint": "^9",
     "eslint-config-next": "15.5.29",
     "tailwindcss": "^4",

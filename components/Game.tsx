@@ -1,6 +1,8 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import Link from "next/link";
+import { Mark } from "./Mark";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { claimedLine, formatCount, formatRemain } from "@/lib/format";
 import { CREATOR, REASON_MAX } from "@/lib/public";
@@ -18,6 +20,10 @@ const TABS = [
 
 type Tab = (typeof TABS)[number][0];
 type Sheet = { kind: "kick" | "save" | "guess"; foodId: string };
+
+const WorldMap = dynamic(() => import("./WorldMap").then((mod) => mod.WorldMap), {
+  loading: () => <div className="map-loading">Unfolding the map…</div>,
+});
 
 const ERRORS: Record<string, string> = {
   already_cast: "You already used that vote today.",
@@ -163,8 +169,7 @@ export function Game({
   }, []);
 
   const remain = Math.max(0, state.revealAt - now);
-  const span = Math.max(1, state.revealAt - state.startedAt);
-  const progress = Math.min(1, Math.max(0, (now - state.startedAt) / span));
+  const atlasFoods = useMemo(() => [...state.menu, ...state.graveyard], [state.menu, state.graveyard]);
   const rallyFood = rallyId ? foodById(state, rallyId) : null;
   const sheetFood = sheet ? foodById(state, sheet.foodId) : null;
   const kick = foodById(state, state.you.kickId);
@@ -261,12 +266,11 @@ export function Game({
   return (
     <div className="page">
       <header className="topbar">
-        <h1 className="brand">
-          LAST
-          <br />
-          <span>FOOD</span>
-          <br />
-          STANDING
+        <h1 className="brand line">
+          <Mark />
+          <span className="brand-words">
+            LAST <span>FOOD</span> STANDING
+          </span>
           <small>One dish leaves the menu tonight. The world decides which.</small>
         </h1>
         <div className="online" data-testid="online">
@@ -276,34 +280,30 @@ export function Game({
       </header>
 
       <section className="hero">
-        <div>
+        <div className="hero-copy">
           <p className="kicker">Day {state.day}</p>
           <h2>Kick one. Save one. Guess who goes.</h2>
-          <p className="lede">
-            Every player gets one kick and one save. Saves subtract, so a country can defend its plate. Vote counts stay secret until the reveal.
-          </p>
-          <div className="stats">
-            <span className="stat" data-testid="foods-left">
-              <strong>{formatCount(state.foodsLeft)}</strong> foods left
-            </span>
-            <span className="stat">
-              <strong>{formatCount(state.totalSecretVotes)}</strong> secret votes today
-            </span>
-            <span className="stat">
-              <strong>{state.you.streak}</strong> day streak
-            </span>
+        </div>
+        <div className="map-stage" data-testid="world-map">
+          <WorldMap foods={atlasFoods} you={state.you} homeCode={state.you.countryCode} onOpen={openSheet} />
+          <div className="map-clock" role="timer" aria-label={`${formatRemain(remain)} until the reveal`} data-testid="countdown">
+            <b>{formatRemain(remain)}</b>
+            <span>until {String(state.revealHourUtc).padStart(2, "0")}:00 UTC</span>
           </div>
         </div>
-        <div className="plate-wrap">
-          <div className="plate" style={{ ["--p" as string]: String(progress) }} role="timer" aria-label={`${formatRemain(remain)} until the reveal`} data-testid="countdown">
-            <div className="plate-inner">
-              <div>
-                <b>{formatRemain(remain)}</b>
-                <span>until reveal</span>
-              </div>
-            </div>
-          </div>
-          <p className="utc-note">Reveal at {String(state.revealHourUtc).padStart(2, "0")}:00 UTC</p>
+        <p className="lede">
+          Every player gets one kick and one save. Saves subtract, so a country can defend its plate. Vote counts stay secret until the reveal.
+        </p>
+        <div className="stats">
+          <span className="stat" data-testid="foods-left">
+            <strong>{formatCount(state.foodsLeft)}</strong> foods left
+          </span>
+          <span className="stat">
+            <strong>{formatCount(state.totalSecretVotes)}</strong> secret votes today
+          </span>
+          <span className="stat">
+            <strong>{state.you.streak}</strong> day streak
+          </span>
         </div>
       </section>
 
